@@ -1,0 +1,22 @@
+name: live numbers
+on:
+  schedule: [{cron: '7,22,37,52 * * * *'}]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: live
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read YouTube
+        env: {YT_KEY: '${{ secrets.YT_KEY }}'}
+        run: |
+          git fetch -q origin live 2>/dev/null && git show origin/live:live.json > old.json || : > old.json
+          python live.py old.json
+      - name: Save to the live branch
+        run: |
+          mkdir out && mv live.json out/ && cd out
+          git init -qb live && git add live.json
+          git -c user.name=live -c user.email=live@users.noreply.github.com commit -qm "Live numbers"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" live
