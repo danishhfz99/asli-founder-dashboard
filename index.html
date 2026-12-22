@@ -99,7 +99,7 @@ details{margin-top:8px}summary{cursor:pointer;min-height:44px;display:flex;align
 
 </script>
 <script>
-{
+(async()=>{
 const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),n=v=>v==null?'–':Math.round(v).toLocaleString('en-IN');
 const pc=(v,t)=>v==null||!t?null:v/t*100,p1=v=>v==null?'–':(v>0&&v<.1?'<0.1':v.toFixed(1))+'%';
@@ -109,6 +109,11 @@ const near=(x,t)=>{const v=at(x,t);if(v!=null||!x||!x.pts)return v;const P=x.pts
 const newest=x=>{const q=x&&x.pts&&x.pts[x.pts.length-1];return q&&q[0]%60&&q[0]<1440?[q[0]]:[]};
 const say=(x,t)=>{const v=near(x,t);return v==null?'–':(at(x,t)==null?'about ':'')+n(v)};
 const dt=s=>new Date(s),day=x=>dt(x.at).toLocaleDateString('en-IN',{weekday:'long'}),when=x=>dt(x.at).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+/* YouTube views, likes and comments from the 15-minute timer (live.py). If it cannot be read, the page shows the last /sync. */
+try{const L=await(await fetch('https://raw.githubusercontent.com/danishhfz99/asli-founder-dashboard/live/live.json?'+Date.now(),{signal:AbortSignal.timeout(4000)})).json();
+ D.posts.filter(x=>x.p==='youtube').forEach(x=>{const v=L.youtube.find(v=>v.at===x.at);if(!v||v.views<x.views)return;Object.assign(x,{views:v.views,likes:v.likes,comments:v.comments});
+  let e=x.pts&&x.pts[x.pts.length-1];if(e)v.pts.forEach(q=>{if(q[0]>e[0]&&q[1]>=e[1]){x.pts.push(e=q);x.live=true}})});
+ D.read.youtube=`YouTube itself, ${L.read_at} (views, likes, comments update by themselves). Watch time and the rest: ${D.read.youtube}`}catch(e){console.warn('live numbers not read',e)}
 D.posts.forEach(x=>{const f=D.films[x.f],h=dt(x.at).getHours();Object.assign(x,{name:f.name,topic:f.topic,look:f.look,day:day(x),slot:h<13?'Morning to 1 pm':h<17?'1 pm to 5 pm':'After 5 pm',size:x.len<=45?'Up to 45 s':'Over 45 s',v2:at(x,120),v24:at(x,1440),watch:pc(x.avg,x.len)})});
 const S={p:'instagram',film:null,cmp:null,mode:'total',span:'24',per:'day',pace:'min',more:[null,null,null,null]};
 const list=()=>D.posts.filter(x=>x.p===S.p),cur=()=>list().find(x=>x.f===S.film),oth=()=>list().find(x=>x.f===S.cmp);
@@ -294,5 +299,5 @@ if(G){G.from('.in',{y:16,opacity:0,duration:.6,ease:E,stagger:.08,clearProps:'tr
 document.fonts.ready.then(()=>pills());
 {const say=()=>$('syncmsg').textContent=`Read from ${D.read[S.p]}.`;say();addEventListener('hashchange',say)}
 let w0=innerWidth;const ro=new ResizeObserver(()=>{if(innerWidth!==w0){w0=innerWidth;charts();pills()}});ro.observe(document.body);
-}
+})();
 </script></body></html>
